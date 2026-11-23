@@ -2,6 +2,15 @@ variable "region" {
   type    = string
   default = "ap-northeast-3"
 }
+variable "deployment_profile" {
+  type        = string
+  default     = "production"
+  description = "The mvp profile uses single-AZ databases and interface endpoints for a disposable pilot."
+  validation {
+    condition     = contains(["production", "mvp"], var.deployment_profile)
+    error_message = "Deployment profile must be production or mvp."
+  }
+}
 variable "name" {
   type    = string
   default = "sg1-prod"
@@ -50,7 +59,23 @@ variable "apps_domain" {
     error_message = "The app wildcard namespace and platform hostname must not overlap."
   }
 }
-variable "entra_secret_arn" { type = string }
+variable "entra_pending" {
+  type        = bool
+  default     = false
+  description = "Stage the MVP before Entra is configured. The ALB serves maintenance responses and forwards no traffic."
+  validation {
+    condition     = !var.entra_pending || (var.deployment_profile == "mvp" && !var.enable_onelogin)
+    error_message = "Entra staging requires the MVP profile with OneLogin disabled."
+  }
+}
+variable "entra_secret_arn" {
+  type    = string
+  default = ""
+  validation {
+    condition     = var.entra_pending || trimspace(var.entra_secret_arn) != ""
+    error_message = "Provide the Entra Secrets Manager ARN before enabling sign-in."
+  }
+}
 variable "enable_onelogin" {
   type    = bool
   default = false

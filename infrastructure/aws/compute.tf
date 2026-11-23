@@ -51,12 +51,13 @@ resource "aws_lb_listener" "https" {
     type = "fixed-response"
     fixed_response {
       content_type = "text/plain"
-      message_body = "Not found"
-      status_code  = "404"
+      message_body = var.entra_pending ? "SG-1 is awaiting identity configuration." : "Not found"
+      status_code  = var.entra_pending ? "503" : "404"
     }
   }
 }
 resource "aws_lb_listener_rule" "signed_out" {
+  count        = var.entra_pending ? 0 : 1
   listener_arn = aws_lb_listener.https.arn
   priority     = 5
   condition {
@@ -71,7 +72,7 @@ resource "aws_lb_listener_rule" "signed_out" {
   }
 }
 resource "aws_lb_listener_rule" "employees" {
-  for_each     = { pages = { priority = 10, paths = ["/", "/build/*", "/settings/*", "/app-access/*"] }, api = { priority = 11, paths = ["/api/*", "/login"] } }
+  for_each     = var.entra_pending ? {} : { pages = { priority = 10, paths = ["/", "/build/*", "/settings/*", "/app-access/*"] }, api = { priority = 11, paths = ["/api/*", "/login"] } }
   listener_arn = aws_lb_listener.https.arn
   priority     = each.value.priority
   condition {
@@ -100,6 +101,7 @@ resource "aws_lb_listener_rule" "employees" {
   }
 }
 resource "aws_lb_listener_rule" "viewers" {
+  count        = var.entra_pending ? 0 : 1
   listener_arn = aws_lb_listener.https.arn
   priority     = 15
   condition {
@@ -111,8 +113,10 @@ resource "aws_lb_listener_rule" "viewers" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.web.arn
   }
+  depends_on = [aws_lb_listener_rule.employees]
 }
 resource "aws_lb_listener_rule" "apps" {
+  count        = var.entra_pending ? 0 : 1
   listener_arn = aws_lb_listener.https.arn
   priority     = 20
   condition {
@@ -122,6 +126,18 @@ resource "aws_lb_listener_rule" "apps" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gateway.arn
   }
+}
+moved {
+  from = aws_lb_listener_rule.signed_out
+  to   = aws_lb_listener_rule.signed_out[0]
+}
+moved {
+  from = aws_lb_listener_rule.viewers
+  to   = aws_lb_listener_rule.viewers[0]
+}
+moved {
+  from = aws_lb_listener_rule.apps
+  to   = aws_lb_listener_rule.apps[0]
 }
 resource "aws_route53_record" "app" {
   for_each = toset([var.domain, "*.${var.apps_domain}"])

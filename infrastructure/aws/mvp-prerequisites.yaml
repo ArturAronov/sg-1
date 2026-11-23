@@ -1,0 +1,249 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Dedicated Osaka network and Terraform state storage for the SG-1 MVP
+
+Parameters:
+  EnableNat:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+    Description: Launch the billable NAT appliance once platform deployment can proceed.
+  NatAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+
+Conditions:
+  CreateNat: !Equals [!Ref EnableNat, 'true']
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.84.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - {Key: Name, Value: sg1-prod}
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - {Key: Name, Value: sg1-prod}
+  InternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+  PublicA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Sub '${AWS::Region}a'
+      CidrBlock: 10.84.0.0/24
+      Tags:
+        - {Key: Name, Value: sg1-prod-public-a}
+  PublicB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Sub '${AWS::Region}b'
+      CidrBlock: 10.84.1.0/24
+      Tags:
+        - {Key: Name, Value: sg1-prod-public-b}
+  PrivateA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Sub '${AWS::Region}a'
+      CidrBlock: 10.84.10.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - {Key: Name, Value: sg1-prod-private-a}
+  PrivateB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Sub '${AWS::Region}b'
+      CidrBlock: 10.84.11.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - {Key: Name, Value: sg1-prod-private-b}
+  PublicRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: sg1-prod-public}
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRoutes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+  PublicAssociationA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicA, RouteTableId: !Ref PublicRoutes}
+  PublicAssociationB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicB, RouteTableId: !Ref PublicRoutes}
+  PrivateRoutesA:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: sg1-prod-private-a}
+  PrivateRoutesB:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: sg1-prod-private-b}
+  PrivateAssociationA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateA, RouteTableId: !Ref PrivateRoutesA}
+  PrivateAssociationB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateB, RouteTableId: !Ref PrivateRoutesB}
+  PrivateDefaultRouteA:
+    Type: AWS::EC2::Route
+    Condition: CreateNat
+    Properties:
+      RouteTableId: !Ref PrivateRoutesA
+      DestinationCidrBlock: 0.0.0.0/0
+      InstanceId: !Ref NatInstance
+
+  NatSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Condition: CreateNat
+    Properties:
+      GroupDescription: HTTPS forwarding for the SG-1 control subnet
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 10.84.10.0/24}
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  NatLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Condition: CreateNat
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref NatAmi
+        InstanceType: t4g.nano
+        CreditSpecification: {CpuCredits: standard}
+        MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+        NetworkInterfaces:
+          - DeviceIndex: 0
+            AssociatePublicIpAddress: true
+            DeleteOnTermination: true
+            SubnetId: !Ref PublicA
+            Groups: [!Ref NatSecurityGroup]
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs: {VolumeType: gp3, VolumeSize: 8, Encrypted: true, DeleteOnTermination: true}
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            set -euo pipefail
+            dnf install -y nftables
+            cat >/etc/sg1-nat.nft <<'NFT'
+            table inet sg1_nat_filter
+            delete table inet sg1_nat_filter
+            table ip sg1_nat
+            delete table ip sg1_nat
+            table inet sg1_nat_filter {
+              chain forward {
+                type filter hook forward priority filter; policy drop;
+                tcp flags syn tcp option maxseg size > 1460 tcp option maxseg size set 1460
+                ct state established,related accept
+                ip saddr 10.84.10.0/24 ip daddr != 10.84.0.0/16 tcp dport 443 accept
+              }
+            }
+            table ip sg1_nat {
+              chain postrouting {
+                type nat hook postrouting priority srcnat; policy accept;
+                ip saddr 10.84.10.0/24 tcp dport 443 masquerade
+              }
+            }
+            NFT
+            cat >/etc/systemd/system/sg1-nat.service <<'UNIT'
+            [Unit]
+            Description=SG-1 outbound HTTPS NAT
+            Wants=network-online.target
+            After=network-online.target
+
+            [Service]
+            Type=oneshot
+            RemainAfterExit=yes
+            ExecStart=/usr/sbin/nft -f /etc/sg1-nat.nft
+            ExecStart=/usr/sbin/sysctl -w net.ipv4.ip_forward=1
+            ExecStop=/usr/sbin/sysctl -w net.ipv4.ip_forward=0
+            ExecStop=/usr/sbin/nft delete table inet sg1_nat_filter
+            ExecStop=/usr/sbin/nft delete table ip sg1_nat
+
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            systemctl enable --now sg1-nat.service
+            echo SG1_NAT_READY
+  NatInstance:
+    Type: AWS::EC2::Instance
+    Condition: CreateNat
+    DependsOn: [PublicDefaultRoute, PublicAssociationA]
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref NatLaunchTemplate
+        Version: !GetAtt NatLaunchTemplate.LatestVersionNumber
+      SourceDestCheck: false
+      PropagateTagsToVolumeOnCreation: true
+      Tags:
+        - {Key: Name, Value: sg1-prod-nat}
+
+  StateBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'sg1-prod-state-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: {Status: Enabled}
+  StateBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StateBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt StateBucket.Arn
+              - !Sub '${StateBucket.Arn}/*'
+            Condition:
+              Bool: {'aws:SecureTransport': 'false'}
+
+Outputs:
+  VpcId:
+    Value: !Ref Vpc
+  PublicSubnetIds:
+    Value: !Join [',', [!Ref PublicA, !Ref PublicB]]
+  PrivateSubnetIds:
+    Value: !Join [',', [!Ref PrivateA, !Ref PrivateB]]
+  PrivateRouteTableIds:
+    Value: !Join [',', [!Ref PrivateRoutesA, !Ref PrivateRoutesB]]
+  StateBucketName:
+    Value: !Ref StateBucket
+  NatInstanceId:
+    Condition: CreateNat
+    Value: !Ref NatInstance

@@ -13,10 +13,10 @@ web=$(jq -r .SG1_WEB_REPOSITORY "$config")
 registry=${api%%/*}
 aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "$registry"
 if ! aws ecr describe-images --region "$region" --repository-name "${api#*/}" --image-ids "imageTag=$revision" >/dev/null 2>&1; then
-  docker buildx build --platform linux/amd64 --target production --push --tag "$api:$revision" sg-1/backend
+  docker buildx build --platform linux/amd64 --provenance=false --sbom=false --target production --push --tag "$api:$revision" sg-1/backend
 fi
 if ! aws ecr describe-images --region "$region" --repository-name "${web#*/}" --image-ids "imageTag=$revision" >/dev/null 2>&1; then
-  docker buildx build --platform linux/amd64 --push --tag "$web:$revision" sg-1/frontend
+  docker buildx build --platform linux/amd64 --provenance=false --sbom=false --push --tag "$web:$revision" sg-1/frontend
 fi
 for repository in "${api#*/}" "${web#*/}"; do
   aws ecr wait image-scan-complete --region "$region" --repository-name "$repository" --image-id "imageTag=$revision"

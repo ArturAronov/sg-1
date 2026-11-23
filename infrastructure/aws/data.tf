@@ -46,6 +46,7 @@ resource "aws_db_parameter_group" "postgres" {
     value        = "1"
     apply_method = "pending-reboot"
   }
+  lifecycle { create_before_destroy = true }
 }
 resource "aws_db_instance" "postgres" {
   for_each                        = { control = aws_security_group.control_db.id, apps = aws_security_group.apps_db.id }
@@ -53,7 +54,7 @@ resource "aws_db_instance" "postgres" {
   engine                          = "postgres"
   engine_version                  = "17"
   instance_class                  = var.db_instance_class
-  allocated_storage               = 30
+  allocated_storage               = local.mvp ? 20 : 30
   max_allocated_storage           = 200
   storage_type                    = "gp3"
   storage_encrypted               = true
@@ -64,8 +65,8 @@ resource "aws_db_instance" "postgres" {
   parameter_group_name            = aws_db_parameter_group.postgres.name
   vpc_security_group_ids          = [each.value]
   publicly_accessible             = false
-  multi_az                        = true
-  backup_retention_period         = 35
+  multi_az                        = !local.mvp
+  backup_retention_period         = local.mvp ? 1 : 35
   copy_tags_to_snapshot           = true
   deletion_protection             = true
   skip_final_snapshot             = false

@@ -43,11 +43,12 @@ resource "aws_iam_role_policy" "control" {
     { Effect = "Allow", Action = ["iam:GetRole", "iam:PutRolePolicy", "iam:TagRole"], Resource = local.build_role_arn },
     { Effect = "Allow", Action = ["iam:PassRole"], Resource = local.build_role_arn, Condition = { StringEquals = { "iam:PassedToService" = "codebuild.amazonaws.com" } } },
     { Effect = "Allow", Action = ["iam:PassRole"], Resource = aws_iam_role.execution.arn, Condition = { StringEquals = { "iam:PassedToService" = "ecs-tasks.amazonaws.com" } } },
-    { Effect = "Allow", Action = ["codebuild:CreateProject", "codebuild:StartBuild", "codebuild:StopBuild", "codebuild:BatchGetBuilds"], Resource = ["arn:aws:codebuild:${var.region}:${local.account}:project/${var.name}-*", "arn:aws:codebuild:${var.region}:${local.account}:build/${var.name}-*:*"] },
+    { Effect = "Allow", Action = ["codebuild:CreateProject", "codebuild:StartBuild", "codebuild:StopBuild", "codebuild:BatchGetBuilds"], Resource = "arn:aws:codebuild:${var.region}:${local.account}:project/${var.name}-*" },
     { Effect = "Allow", Action = ["ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition"], Resource = "*" },
     { Effect = "Allow", Action = ["iam:CreateServiceLinkedRole"], Resource = "arn:aws:iam::${local.account}:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS", Condition = { StringEquals = { "iam:AWSServiceName" = "ecs.amazonaws.com" } } },
     { Effect = "Allow", Action = ["ecs:CreateService", "ecs:UpdateService", "ecs:DeleteService", "ecs:DescribeServices"], Resource = "arn:aws:ecs:${var.region}:${local.account}:service/${aws_ecs_cluster.apps.name}/sg1-app-*" },
-    { Effect = "Allow", Action = ["servicediscovery:CreateService", "servicediscovery:DeleteService", "servicediscovery:GetService", "servicediscovery:GetNamespace", "servicediscovery:RegisterInstance", "servicediscovery:DeregisterInstance", "servicediscovery:GetOperation"], Resource = [aws_service_discovery_private_dns_namespace.apps.arn, "arn:aws:servicediscovery:${var.region}:${local.account}:service/*", "arn:aws:servicediscovery:${var.region}:${local.account}:operation/*"] },
+    { Effect = "Allow", Action = ["servicediscovery:CreateService", "servicediscovery:DeleteService", "servicediscovery:GetService", "servicediscovery:GetNamespace", "servicediscovery:RegisterInstance", "servicediscovery:DeregisterInstance"], Resource = [aws_service_discovery_private_dns_namespace.apps.arn, "arn:aws:servicediscovery:${var.region}:${local.account}:service/*"] },
+    { Effect = "Allow", Action = ["servicediscovery:GetOperation"], Resource = "*" },
     { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.control.arn}:*" }
   ] })
 }

@@ -290,6 +290,11 @@ func (s *Service) databases(ctx context.Context, projectID string) (databases, e
 			return db, err
 		}
 		if !exists {
+			// On managed PostgreSQL 16+ (including AWS RDS rds_superuser), creating a
+			// database owned by another role requires SET membership in that role.
+			if _, err = adminPool.Exec(ctx, "GRANT "+identifier+" TO CURRENT_USER"); err != nil {
+				return db, err
+			}
 			if _, err = adminPool.Exec(ctx, "CREATE DATABASE "+identifier+" OWNER "+identifier); err != nil {
 				return db, err
 			}

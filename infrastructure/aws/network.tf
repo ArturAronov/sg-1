@@ -114,11 +114,15 @@ resource "aws_vpc_security_group_egress_rule" "apps_endpoints" {
   to_port                      = 443
 }
 resource "aws_vpc_endpoint" "interface" {
-  for_each            = toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager", "ssm", "ssmmessages"])
+  # The MVP control host reaches SSM through its existing NAT route.
+  for_each = setunion(
+    toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"]),
+    local.mvp ? toset([]) : toset(["ssm", "ssmmessages"]),
+  )
   vpc_id              = var.vpc_id
   service_name        = "com.amazonaws.${var.region}.${each.value}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = var.private_subnet_ids
+  subnet_ids          = local.mvp ? slice(var.private_subnet_ids, 0, 1) : var.private_subnet_ids
   security_group_ids  = [aws_security_group.endpoints.id]
   private_dns_enabled = true
 }

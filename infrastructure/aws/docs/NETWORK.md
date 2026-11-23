@@ -144,7 +144,7 @@ The API independently checks the clean tag before download, serves attachments a
 
 ## 5. DNS Firewall and egress limitations
 
-`dns-firewall.tf` associates a mutation-protected group with the **entire VPC**, association priority 100, fail-open **DISABLED**:
+`dns-firewall.tf` associates a mutation-protected group with the **entire VPC**, association priority 101, fail-open **DISABLED**:
 
 1. Rule priority 100 ALLOW: `*.amazonaws.com`, `*.amazoncognito.com`, `amazonlinux.com`, `*.amazonlinux.com`, `github.com`, `*.githubusercontent.com`, the four configured provider API hostnames, `P.internal` and `*.P.internal`.
 2. Rule priority 200 BLOCK: `*`, response `NODATA`.

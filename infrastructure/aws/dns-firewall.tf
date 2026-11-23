@@ -4,16 +4,16 @@
 resource "aws_route53_resolver_firewall_domain_list" "allowed" {
   name = "${var.name}-allowed"
   domains = [
-    "*.amazonaws.com", "*.amazoncognito.com",
-    "amazonlinux.com", "*.amazonlinux.com", "github.com", "*.githubusercontent.com",
-    "api.openai.com", "api.anthropic.com", "api.z.ai", "api.moonshot.ai",
-    aws_service_discovery_private_dns_namespace.apps.name,
-    "*.${aws_service_discovery_private_dns_namespace.apps.name}"
+    "*.amazonaws.com.", "*.amazoncognito.com.",
+    "amazonlinux.com.", "*.amazonlinux.com.", "github.com.", "*.githubusercontent.com.",
+    "api.openai.com.", "api.anthropic.com.", "api.z.ai.", "api.moonshot.ai.",
+    "${aws_service_discovery_private_dns_namespace.apps.name}.",
+    "*.${aws_service_discovery_private_dns_namespace.apps.name}."
   ]
 }
 resource "aws_route53_resolver_firewall_domain_list" "blocked" {
   name    = "${var.name}-default-deny"
-  domains = ["*"]
+  domains = ["*."]
 }
 resource "aws_route53_resolver_firewall_rule_group" "egress" {
   name = "${var.name}-egress"
@@ -38,7 +38,7 @@ resource "aws_route53_resolver_firewall_rule_group_association" "egress" {
   name                   = "${var.name}-egress"
   firewall_rule_group_id = aws_route53_resolver_firewall_rule_group.egress.id
   vpc_id                 = var.vpc_id
-  priority               = 100
+  priority               = 101
   mutation_protection    = "ENABLED"
 }
 resource "aws_route53_resolver_firewall_config" "closed" {

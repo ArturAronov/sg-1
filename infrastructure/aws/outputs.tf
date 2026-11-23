@@ -3,6 +3,8 @@ output "deployment" {
     AWS_REGION                  = var.region
     SG1_AWS_ACCOUNT_ID          = local.account
     SG1_AWS_PREFIX              = var.name
+    SG1_DEPLOYMENT_PROFILE      = var.deployment_profile
+    SG1_ENTRA_PENDING           = var.entra_pending
     SG1_PUBLIC_URL              = "https://${var.domain}"
     SG1_APP_ORIGIN              = "https://{slug}.${var.apps_domain}"
     SG1_ALB_ARN                 = aws_lb.ingress.arn

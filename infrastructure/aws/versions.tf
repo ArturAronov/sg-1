@@ -18,6 +18,7 @@ data "aws_subnet" "private" {
 }
 data "aws_ssm_parameter" "ami" { name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64" }
 locals {
+  mvp                 = var.deployment_profile == "mvp"
   account             = data.aws_caller_identity.current.account_id
   registry            = "${local.account}.dkr.ecr.${var.region}.amazonaws.com"
   project_repo_arn    = "arn:aws:ecr:${var.region}:${local.account}:repository/${var.name}-project-*"
