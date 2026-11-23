@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Dedicated Osaka network and Terraform state storage for the SG-1 MVP
+Description: Dedicated Singapore network and Terraform state storage for the SG-1 MVP
 
 Parameters:
   EnableNat:

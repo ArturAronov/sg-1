@@ -25,7 +25,7 @@ func TestMemberOnlyAppAccessAndRevocation(t *testing.T) {
 	s, owner, project, _ := cancellationFixture(t)
 	ctx := context.Background()
 	s.SigningKey = []byte("fixture-gateway-key-at-least-32-bytes")
-	s.AppOrigin = "https://{slug}.apps.chickensoup.dev"
+	s.AppOrigin = "https://{slug}.apps.executivecentre.net"
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "" || r.Header.Get("X-Amzn-Oidc-Data") != "" || r.Header.Get("Cookie") != "" {
 			t.Error("platform access credentials reached generated code")
@@ -35,7 +35,7 @@ func TestMemberOnlyAppAccessAndRevocation(t *testing.T) {
 	defer upstream.Close()
 	target, _ := url.Parse(upstream.URL)
 	s.Cloud = memberTestRuntime{host: target.Host}
-	handler := s.Gateway("https://sg1.chickensoup.dev")
+	handler := s.Gateway("https://sg1.executivecentre.net")
 	request := func(path, accept string, cookie *http.Cookie) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", s.appURL(project.Slug)+path, nil)
 		r.Header.Set("Accept", accept)
@@ -63,7 +63,7 @@ func TestMemberOnlyAppAccessAndRevocation(t *testing.T) {
 	if _, err = s.PreviewURL(ctx, outsider, project.Slug); !errors.Is(err, domain.ErrForbidden) {
 		t.Fatal("preview bypassed explicit membership", err)
 	}
-	if response := request("/", "text/html", nil); response.Code != 303 || response.Header().Get("Location") != "https://sg1.chickensoup.dev/app-access/"+project.Slug {
+	if response := request("/", "text/html", nil); response.Code != 303 || response.Header().Get("Location") != "https://sg1.executivecentre.net/app-access/"+project.Slug {
 		t.Fatal("direct member app must require platform sign-in", response.Code)
 	}
 	if response := request("/api/data", "application/json", nil); response.Code != 401 {

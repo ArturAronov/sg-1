@@ -17,7 +17,7 @@ test("sibling apps cannot overwrite host-prefixed authentication cookies", async
       names.map((name) => ({
         name,
         value: "trusted-session",
-        url: "https://sg1.chickensoup.dev",
+        url: "https://sg1.executivecentre.net",
         secure: true,
         httpOnly: true,
       })),
@@ -26,29 +26,30 @@ test("sibling apps cannot overwrite host-prefixed authentication cookies", async
       {
         name: "__Host-sg1_app",
         value: "trusted-app-ticket",
-        url: "https://one.apps.chickensoup.dev",
+        url: "https://one.apps.executivecentre.net",
         secure: true,
         httpOnly: true,
       },
     ]);
     const app = await context.newPage();
-    await app.goto("https://evil.apps.chickensoup.dev");
+    await app.goto("https://evil.apps.executivecentre.net");
     await app.evaluate((names) => {
       for (const name of names) {
-        document.cookie = `${name}=forged; Domain=chickensoup.dev; Path=/; Secure`;
-        document.cookie = `${name}=forged; Domain=sg1.chickensoup.dev; Path=/; Secure`;
+        document.cookie = `${name}=forged; Domain=executivecentre.net; Path=/; Secure`;
+        document.cookie = `${name}=forged; Domain=sg1.executivecentre.net; Path=/; Secure`;
       }
-      document.cookie = "__Host-sg1_app=forged; Domain=apps.chickensoup.dev; Path=/; Secure";
+      document.cookie = "__Host-sg1_app=forged; Domain=apps.executivecentre.net; Path=/; Secure";
     }, names);
     expect(await app.evaluate(() => document.cookie)).not.toContain("trusted-session");
-    const platformCookies = await context.cookies("https://sg1.chickensoup.dev");
+    const platformCookies = await context.cookies("https://sg1.executivecentre.net");
     expect(platformCookies).toHaveLength(5);
     expect(
       platformCookies.every(
-        (cookie) => cookie.value === "trusted-session" && cookie.domain === "sg1.chickensoup.dev",
+        (cookie) =>
+          cookie.value === "trusted-session" && cookie.domain === "sg1.executivecentre.net",
       ),
     ).toBe(true);
-    const otherAppCookies = await context.cookies("https://one.apps.chickensoup.dev");
+    const otherAppCookies = await context.cookies("https://one.apps.executivecentre.net");
     expect(otherAppCookies).toHaveLength(1);
     expect(otherAppCookies[0].value).toBe("trusted-app-ticket");
   } finally {

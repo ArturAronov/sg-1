@@ -59,25 +59,25 @@ Ask the human for missing values. Secret **ARNs** may be supplied; secret **valu
 | Input                                                              | Maps to / requirement                                                                                                    |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | AWS profile/role and expected 12-digit account ID                  | Deployment identity; not a Terraform variable                                                                            |
-| Region                                                             | `region`, default `ap-northeast-3` (Osaka); verify Cognito/ALB/GuardDuty/Fargate support                                   |
+| Region                                                             | `region`, default `ap-southeast-1` (Singapore); verify Cognito/ALB/GuardDuty/Fargate support                               |
 | Deployment name                                                    | `name`, default `sg1-prod`; 3–17 lowercase letters/digits/hyphens, starting with a letter                                |
 | Dedicated VPC ID/CIDR                                              | `vpc_id`; DNS support and DNS hostnames enabled; no shared workloads                                                     |
 | At least two public subnet IDs                                     | `public_subnet_ids`; distinct AZs, internet routing, ALB capacity                                                        |
 | At least two private subnet IDs                                    | `private_subnet_ids`; distinct AZs; no public-IP assignment                                                              |
 | All associated private route-table IDs                             | `private_route_table_ids`; restricted S3 endpoint applies here                                                           |
-| Platform FQDN and public hosted zone ID                            | `domain` defaults to `sg1.chickensoup.dev`; supply `hosted_zone_id` for the authoritative public `chickensoup.dev` zone      |
-| App domain and its public hosted zone ID | `apps_domain` defaults to `apps.chickensoup.dev`; `apps_hosted_zone_id` defaults to the platform zone |
+| Platform FQDN and public hosted zone ID                            | `domain` defaults to `sg1.executivecentre.net`; supply `hosted_zone_id` for the authoritative public `executivecentre.net` zone      |
+| App domain and its public hosted zone ID | `apps_domain` defaults to `apps.executivecentre.net`; `apps_hosted_zone_id` defaults to the platform zone |
 | IdP secret ARNs | `entra_secret_arn` required; `onelogin_secret_arn` only when `enable_onelogin=true` (default false) |
 | Instance/database classes                                          | `instance_type` defaults to `t3.medium`; `db_instance_class` to `db.t4g.medium`; verify region availability and capacity |
 | State backend details                                              | State bucket, exact key, region, optional KMS ARN; see `backend.hcl.example`                                             |
 | Initial administrator's immutable Cognito `sub`                    | Needed after initial federation, before first application identity creation                                              |
 | Approved budget, data classification, operator and recovery owners | Include two Multi-AZ DBs, NAT, endpoints, Cognito Plus, GuardDuty, DNS Firewall, Fargate, logs, storage                  |
 
-**Separate browser origins are required; separate registrations are not.** Use `sg1.chickensoup.dev` for the trusted platform and `<slug>.apps.chickensoup.dev` for generated code. The namespaces must not overlap. Follow [shared-domain cookie/CSRF hardening and live acceptance](COOKIE_SECURITY.md); never serve generated JavaScript directly on the platform origin.
+**Separate browser origins are required; separate registrations are not.** Use `sg1.executivecentre.net` for the trusted platform and `<slug>.apps.executivecentre.net` for generated code. The namespaces must not overlap. Follow [shared-domain cookie/CSRF hardening and live acceptance](COOKIE_SECURITY.md); never serve generated JavaScript directly on the platform origin.
 
-The platform's DNS A alias must target the HTTPS ALB, not a public EC2 IP. EC2 remains private in Osaka. Confirm the `chickensoup.dev` zone's public delegation and ACM validation; do not change registrar delegation or unrelated records without separate approval. Browsers require HTTPS for `.dev` domains.
+The platform's DNS A alias must target the HTTPS ALB, not a public EC2 IP. EC2 remains private in Singapore. Confirm the `executivecentre.net` zone's public delegation and ACM validation; do not change registrar delegation or unrelated records without separate approval. Production ALB authentication and `__Host-` cookies require working HTTPS.
 
-Published app viewer URLs are **`https://sg1.chickensoup.dev/projects/{app-slug-id}`**. The trusted viewer keeps this URL in the address bar and embeds `https://<slug>.apps.chickensoup.dev`. This path does not replace `apps_domain` or authorize same-origin hosting of generated HTML/JavaScript. Legacy root-level viewer URLs redirect to the new path.
+Published app viewer URLs are **`https://sg1.executivecentre.net/projects/{app-slug-id}`**. The trusted viewer keeps this URL in the address bar and embeds `https://<slug>.apps.executivecentre.net`. This path does not replace `apps_domain` or authorize same-origin hosting of generated HTML/JavaScript. Legacy root-level viewer URLs redirect to the new path.
 
 ## 4. Approval gates and deliverables
 
@@ -104,7 +104,7 @@ Run from the repository root. Use operator-supplied values; angle-bracket values
 
 ```sh
 export AWS_PROFILE='<approved-profile>'
-export AWS_REGION='ap-northeast-3'
+export AWS_REGION='ap-southeast-1'
 export AWS_DEFAULT_REGION="$AWS_REGION"
 export AWS_PAGER=''
 export EXPECTED_ACCOUNT_ID='<approved-account-id>'
@@ -135,8 +135,8 @@ Have the platform/security owner provision missing prerequisites under its own a
 3. Scoped Terraform, publisher, validation, secret-bootstrap, and SSM operator roles. See [IAM.md](IAM.md). Do not attach a runtime role to a human or CI publisher.
 4. Public hosted zones/delegation and OIDC clients. The two callbacks are deliberately different:
    - Entra/OneLogin OIDC clients redirect to `https://<name>-<account>.auth.<region>.amazoncognito.com/oauth2/idpresponse`.
-   - Cognito's ALB app client redirects to `https://sg1.chickensoup.dev/oauth2/idpresponse`.
-   - Cognito logout returns to `https://sg1.chickensoup.dev/signed-out`.
+   - Cognito's ALB app client redirects to `https://sg1.executivecentre.net/oauth2/idpresponse`.
+   - Cognito logout returns to `https://sg1.executivecentre.net/signed-out`.
 5. The Entra Secrets Manager entry uses [entra.json.example](../../../scripts/aws/entra.json.example): `ENTRA_SECRET_1` is the tenant ID in the issuer URL, `ENTRA_SECRET_2` the client ID, and `ENTRA_SECRET_3` the client secret value. These are placeholders, not deployable credentials; replace them privately before deployment. A OneLogin entry with the same JSON field structure is needed only if enabled. The human must populate real values outside chat/tool transcripts and the Git checkout. Do not put secret values in `tfvars`.
 
 Never overwrite an existing endpoint, hosted zone, state backend, secret, or service-linked role because a create operation reports a conflict. Establish ownership; propose import/reuse or a design change and obtain approval.

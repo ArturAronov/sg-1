@@ -1,6 +1,6 @@
-# Copy to an ignored .tfvars file and fill the reviewed Osaka prerequisite IDs.
+# Copy to an ignored .tfvars file and fill the reviewed Singapore prerequisite IDs.
 deployment_profile = "mvp"
-region             = "ap-northeast-3"
+region             = "ap-southeast-1"
 name               = "sg1-prod"
 vpc_id             = "vpc-REPLACE"
 public_subnet_ids  = ["subnet-PUBLIC_A", "subnet-PUBLIC_B"]
@@ -8,11 +8,11 @@ public_subnet_ids  = ["subnet-PUBLIC_A", "subnet-PUBLIC_B"]
 private_subnet_ids      = ["subnet-PRIVATE_A", "subnet-PRIVATE_B"]
 private_route_table_ids = ["rtb-PRIVATE_A", "rtb-PRIVATE_B"]
 hosted_zone_id          = "Z_REPLACE"
-domain                  = "sg1.chickensoup.dev"
-apps_domain             = "apps.chickensoup.dev"
+domain                  = "sg1.executivecentre.net"
+apps_domain             = "apps.executivecentre.net"
 entra_pending           = true
 # Set the real ARN and change entra_pending to false to enable Entra.
-# entra_secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:sg1-prod/entra-REPLACE"
+# entra_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sg1-prod/entra-REPLACE"
 enable_onelogin         = false
 instance_type           = "t3.small"
 db_instance_class       = "db.t4g.micro"

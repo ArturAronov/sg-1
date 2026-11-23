@@ -1,6 +1,6 @@
 variable "region" {
   type    = string
-  default = "ap-northeast-3"
+  default = "ap-southeast-1"
 }
 variable "deployment_profile" {
   type        = string
@@ -49,11 +49,11 @@ variable "apps_hosted_zone_id" {
 }
 variable "domain" {
   type    = string
-  default = "sg1.chickensoup.dev"
+  default = "sg1.executivecentre.net"
 }
 variable "apps_domain" {
   type    = string
-  default = "apps.chickensoup.dev"
+  default = "apps.executivecentre.net"
   validation {
     condition     = var.domain != var.apps_domain && !endswith(var.domain, ".${var.apps_domain}") && !endswith(var.apps_domain, ".${var.domain}")
     error_message = "The app wildcard namespace and platform hostname must not overlap."

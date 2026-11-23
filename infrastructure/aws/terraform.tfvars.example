@@ -1,15 +1,15 @@
-region = "ap-northeast-3"
+region = "ap-southeast-1"
 name = "sg1-prod"
 vpc_id = "vpc-REPLACE"
 public_subnet_ids = ["subnet-PUBLIC_A", "subnet-PUBLIC_B"]
 private_subnet_ids = ["subnet-PRIVATE_A", "subnet-PRIVATE_B"]
 private_route_table_ids = ["rtb-PRIVATE_A", "rtb-PRIVATE_B"]
-# Public Route 53 hosted zone for chickensoup.dev.
+# Public Route 53 hosted zone for executivecentre.net.
 hosted_zone_id = "Z_REPLACE"
-# App records use the same chickensoup.dev zone unless overridden.
+# App records use the same executivecentre.net zone unless overridden.
 # apps_hosted_zone_id = "Z_SEPARATE_APP_ZONE"
-domain = "sg1.chickensoup.dev"
-apps_domain = "apps.chickensoup.dev"
-entra_secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:company/entra-REPLACE"
+domain = "sg1.executivecentre.net"
+apps_domain = "apps.executivecentre.net"
+entra_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:company/entra-REPLACE"
 enable_onelogin = false
-# onelogin_secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:company/onelogin-REPLACE"
+# onelogin_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:company/onelogin-REPLACE"

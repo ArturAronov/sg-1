@@ -74,11 +74,11 @@ For a project named `maintenance-tracker`:
 
 | URL | Purpose |
 | --- | --- |
-| `https://sg1.chickensoup.dev/build/maintenance-tracker` | Authenticated builder, chat, preview, and deployment controls |
-| `https://sg1.chickensoup.dev/projects/maintenance-tracker` | Published application viewer |
+| `https://sg1.executivecentre.net/build/maintenance-tracker` | Authenticated builder, chat, preview, and deployment controls |
+| `https://sg1.executivecentre.net/projects/maintenance-tracker` | Published application viewer |
 
 - The viewer embeds the application from an isolated application origin while retaining the requested viewer URL in the address bar.
-- Confirmed AWS hostnames: `sg1.chickensoup.dev` for the platform and `<slug>.apps.chickensoup.dev` for generated apps, using one registered domain with host-prefixed authentication cookies and exact-Origin mutation checks. Entra ID is enabled by default; OneLogin is deferred and opt-in. See infrastructure/aws/docs/COOKIE_SECURITY.md for residual risks and acceptance requirements.
+- Confirmed AWS hostnames: `sg1.executivecentre.net` for the platform and `<slug>.apps.executivecentre.net` for generated apps, using one registered domain with host-prefixed authentication cookies and exact-Origin mutation checks. Entra ID is enabled by default; OneLogin is deferred and opt-in. See infrastructure/aws/docs/COOKIE_SECURITY.md for residual risks and acceptance requirements.
 - The build workspace always requires employee SSO and project authorization.
 - Published applications support project-members-only and public access; password protection is retained as an additional mode.
 - Public applications are accessible to anyone on the internet without signing in.

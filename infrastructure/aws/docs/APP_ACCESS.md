@@ -1,6 +1,6 @@
 # Published application access
 
-Project administrators choose **Application access** in the builder's **Sharing & passwords** section. This controls the actual `<slug>.apps.chickensoup.dev` gateway, not just the public viewer link.
+Project administrators choose **Application access** in the builder's **Sharing & passwords** section. This controls the actual `<slug>.apps.executivecentre.net` gateway, not just the public viewer link.
 
 | Mode | Who may open the generated app |
 | --- | --- |

@@ -1,19 +1,19 @@
 # Offline provider mocks: no credentials, secret retrieval or AWS resources.
 mock_provider "aws" {
   mock_resource "aws_acm_certificate_validation" {
-    defaults = { certificate_arn = "arn:aws:acm:ap-northeast-3:123456789012:certificate/00000000-0000-4000-8000-000000000001" }
+    defaults = { certificate_arn = "arn:aws:acm:ap-southeast-1:123456789012:certificate/00000000-0000-4000-8000-000000000001" }
   }
   mock_resource "aws_lb" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:ap-northeast-3:123456789012:loadbalancer/app/fixture/0000000000000001" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:loadbalancer/app/fixture/0000000000000001" }
   }
   mock_resource "aws_lb_listener" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:ap-northeast-3:123456789012:listener/app/fixture/0000000000000001/0000000000000002" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:listener/app/fixture/0000000000000001/0000000000000002" }
   }
   mock_resource "aws_lb_target_group" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:ap-northeast-3:123456789012:targetgroup/fixture/0000000000000001" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/fixture/0000000000000001" }
   }
   mock_resource "aws_cognito_user_pool" {
-    defaults = { arn = "arn:aws:cognito-idp:ap-northeast-3:123456789012:userpool/ap-northeast-3_fixture" }
+    defaults = { arn = "arn:aws:cognito-idp:ap-southeast-1:123456789012:userpool/ap-southeast-1_fixture" }
   }
   mock_data "aws_caller_identity" {
     defaults = { account_id = "123456789012" }
@@ -22,7 +22,7 @@ mock_provider "aws" {
     defaults = { enable_dns_support = true, enable_dns_hostnames = true }
   }
   mock_data "aws_subnet" {
-    defaults = { vpc_id = "vpc-00000000000000001", availability_zone = "ap-northeast-3a" }
+    defaults = { vpc_id = "vpc-00000000000000001", availability_zone = "ap-southeast-1a" }
   }
   mock_data "aws_ssm_parameter" {
     defaults = { value = "ami-00000000000000001" }
@@ -38,22 +38,22 @@ variables {
   private_subnet_ids      = ["subnet-00000000000000003", "subnet-00000000000000004"]
   private_route_table_ids = ["rtb-00000000000000001"]
   hosted_zone_id          = "ZFIXTURE"
-  entra_secret_arn        = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:fixture/entra-abcdef"
+  entra_secret_arn        = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:fixture/entra-abcdef"
 }
 
 override_data {
   target = data.aws_subnet.private["subnet-00000000000000004"]
-  values = { vpc_id = "vpc-00000000000000001", availability_zone = "ap-northeast-3b" }
+  values = { vpc_id = "vpc-00000000000000001", availability_zone = "ap-southeast-1b" }
 }
 
 override_resource {
   target          = aws_acm_certificate.ingress
   override_during = plan
   values = {
-    arn = "arn:aws:acm:ap-northeast-3:123456789012:certificate/00000000-0000-4000-8000-000000000001"
+    arn = "arn:aws:acm:ap-southeast-1:123456789012:certificate/00000000-0000-4000-8000-000000000001"
     domain_validation_options = [
-      { domain_name = "sg1.chickensoup.dev", resource_record_name = "_platform.sg1.chickensoup.dev", resource_record_type = "CNAME", resource_record_value = "platform.fixture.acm-validations.aws" },
-      { domain_name = "*.apps.chickensoup.dev", resource_record_name = "_app.apps.chickensoup.dev", resource_record_type = "CNAME", resource_record_value = "app.fixture.acm-validations.aws" }
+      { domain_name = "sg1.executivecentre.net", resource_record_name = "_platform.sg1.executivecentre.net", resource_record_type = "CNAME", resource_record_value = "platform.fixture.acm-validations.aws" },
+      { domain_name = "*.apps.executivecentre.net", resource_record_name = "_app.apps.executivecentre.net", resource_record_type = "CNAME", resource_record_value = "app.fixture.acm-validations.aws" }
     ]
   }
 }
@@ -65,11 +65,11 @@ run "entra_only_shared_domain" {
     error_message = "Default deployment must not retrieve or configure OneLogin."
   }
   assert {
-    condition     = output.deployment.SG1_APP_ORIGIN == "https://{slug}.apps.chickensoup.dev" && output.deployment.SG1_IDENTITY_PROVIDERS == "Entra"
-    error_message = "Shared app origins and Entra-only output must match runtime configuration."
+    condition     = output.deployment.AWS_REGION == "ap-southeast-1" && output.deployment.SG1_APP_ORIGIN == "https://{slug}.apps.executivecentre.net" && output.deployment.SG1_IDENTITY_PROVIDERS == "Entra"
+    error_message = "Default region, shared app origins, and Entra-only output must match runtime configuration."
   }
   assert {
-    condition     = aws_route53_record.app["*.apps.chickensoup.dev"].zone_id == "ZFIXTURE"
+    condition     = aws_route53_record.app["*.apps.executivecentre.net"].zone_id == "ZFIXTURE"
     error_message = "App DNS must use the platform zone by default."
   }
   assert {
@@ -105,32 +105,32 @@ run "verify_rendered_iam_policies" {
   override_resource {
     target          = aws_s3_bucket.files
     override_during = plan
-    values          = { arn = "arn:aws:s3:::sg1-prod-123456789012-ap-northeast-3" }
+    values          = { arn = "arn:aws:s3:::sg1-prod-123456789012-ap-southeast-1" }
   }
   override_resource {
     target          = aws_secretsmanager_secret.settings
     override_during = plan
-    values          = { arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:sg1-prod/config/application-abcdef" }
+    values          = { arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sg1-prod/config/application-abcdef" }
   }
   override_resource {
     target          = aws_db_instance.postgres["control"]
     override_during = plan
-    values          = { master_user_secret = [{ secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:rds-control-abcdef" }] }
+    values          = { master_user_secret = [{ secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:rds-control-abcdef" }] }
   }
   override_resource {
     target          = aws_db_instance.postgres["apps"]
     override_during = plan
-    values          = { master_user_secret = [{ secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:rds-apps-abcdef" }] }
+    values          = { master_user_secret = [{ secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:rds-apps-abcdef" }] }
   }
   override_resource {
     target          = aws_ecr_repository.platform["api"]
     override_during = plan
-    values          = { arn = "arn:aws:ecr:ap-northeast-3:123456789012:repository/sg1-prod-api" }
+    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/sg1-prod-api" }
   }
   override_resource {
     target          = aws_ecr_repository.platform["web"]
     override_during = plan
-    values          = { arn = "arn:aws:ecr:ap-northeast-3:123456789012:repository/sg1-prod-web" }
+    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/sg1-prod-web" }
   }
   override_resource {
     target          = aws_iam_policy.build_boundary
@@ -145,12 +145,12 @@ run "verify_rendered_iam_policies" {
   override_resource {
     target          = aws_service_discovery_private_dns_namespace.apps
     override_during = plan
-    values          = { arn = "arn:aws:servicediscovery:ap-northeast-3:123456789012:namespace/ns-fixture" }
+    values          = { arn = "arn:aws:servicediscovery:ap-southeast-1:123456789012:namespace/ns-fixture" }
   }
   override_resource {
     target          = aws_cloudwatch_log_group.control
     override_during = plan
-    values          = { arn = "arn:aws:logs:ap-northeast-3:123456789012:log-group:/sg1/sg1-prod/control" }
+    values          = { arn = "arn:aws:logs:ap-southeast-1:123456789012:log-group:/sg1/sg1-prod/control" }
   }
   assert {
     condition = (
@@ -196,7 +196,7 @@ run "onelogin_opt_in" {
   command = plan
   variables {
     enable_onelogin     = true
-    onelogin_secret_arn = "arn:aws:secretsmanager:ap-northeast-3:123456789012:secret:fixture/onelogin-abcdef"
+    onelogin_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:fixture/onelogin-abcdef"
   }
   assert {
     condition     = length(data.aws_secretsmanager_secret_version.onelogin) == 1 && length(aws_cognito_identity_provider.company) == 2 && output.deployment.SG1_IDENTITY_PROVIDERS == "Entra,OneLogin"
@@ -251,6 +251,6 @@ run "onelogin_requires_secret" {
 
 run "reject_overlapping_app_namespace" {
   command = plan
-  variables { apps_domain = "sg1.chickensoup.dev" }
+  variables { apps_domain = "sg1.executivecentre.net" }
   expect_failures = [var.apps_domain]
 }

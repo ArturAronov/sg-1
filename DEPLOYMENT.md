@@ -2,7 +2,7 @@
 
 ## Current status
 
-**The Osaka AWS deployment was rolled back at the user's request.** The prerequisite stack, dedicated network, Terraform state bucket, and staged CloudShell files were removed. The live AWS verification is recorded at the end of this log. The ignored local Terraform inputs refer to the deleted infrastructure.
+**The Osaka AWS deployment was rolled back at the user's request.** The prerequisite stack, dedicated network, Terraform state bucket, and staged CloudShell files were removed. The live AWS verification is recorded at the end of this log. The default AWS deployment region and domain have since been switched to **Singapore (`ap-southeast-1`)** and **`executivecentre.net`** (`sg1.executivecentre.net` / `*.apps.executivecentre.net`). The ignored local Terraform inputs refer to the deleted Osaka infrastructure.
 
 ## 2026-11-10 · AWS preflight
 
