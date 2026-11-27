@@ -1,0 +1,18 @@
+# Invoked by a manually started CodeBuild project; not a local setup command.
+# The project role reads only the selected manifest and publishes releases/images.
+version: 0.2
+env:
+  shell: bash
+phases:
+  pre_build:
+    commands:
+      - test -n "$SG1_DEPLOYMENT_BUCKET"
+      - test -n "$SG1_DEPLOYMENT_KEY"
+      - umask 077
+      - aws s3 cp "s3://$SG1_DEPLOYMENT_BUCKET/$SG1_DEPLOYMENT_KEY" infrastructure/aws/deployment.json
+      - jq -e --arg region "$AWS_REGION" '.AWS_REGION == $region and .SG1_ENTRA_PENDING == false' infrastructure/aws/deployment.json > /dev/null
+      - jq -e 'all(.. | strings; contains("REPLACE_") | not)' infrastructure/aws/deployment.json > /dev/null
+      - docker buildx version
+  build:
+    commands:
+      - SG1_PUBLISH_CONSOLE_FILES=1 bash scripts/aws/publish.sh infrastructure/aws/deployment.json

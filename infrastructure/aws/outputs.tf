@@ -23,6 +23,8 @@ output "deployment" {
     SG1_APP_LOG_GROUP           = aws_cloudwatch_log_group.apps.name
     SG1_CONTROL_LOG_GROUP       = aws_cloudwatch_log_group.control.name
     SG1_CONFIG_SECRET_ARN       = aws_secretsmanager_secret.settings.arn
+    SG1_CONTROL_RDS_IDENTIFIER  = aws_db_instance.postgres["control"].identifier
+    SG1_PROJECT_RDS_IDENTIFIER  = aws_db_instance.postgres["apps"].identifier
     SG1_CONTROL_RDS_SECRET_ARN  = aws_db_instance.postgres["control"].master_user_secret[0].secret_arn
     SG1_PROJECT_RDS_SECRET_ARN  = aws_db_instance.postgres["apps"].master_user_secret[0].secret_arn
     SG1_CONTROL_RDS_HOST        = aws_db_instance.postgres["control"].address

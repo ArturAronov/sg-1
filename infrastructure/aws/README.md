@@ -1,5 +1,9 @@
 # AWS production deployment
 
+For the beginner **AWS Console UI** walkthrough, follow [AWS_SETUP.md](../../AWS_SETUP.md). It uses the `prd-sg1` prefix and publishes SG-1 at `https://sg1.executivecentre.net`. The Terraform/operator workflow below is a separate alternative; do not run it against console-managed resources without an ownership and import plan.
+
+The current names are for a fresh deployment. Changing an existing deployment's prefix, ALB name, S3 bucket name or RDS identifiers can require replacements; review the saved plan and recovery procedure before applying. Re-export `deployment.json` so `check.sh` uses the actual RDS identifiers.
+
 **Deployment implementation, not a production certification.** Terraform validation and local tests cannot prove live AWS/IAM/OIDC behavior. Do not admit employees or sensitive data until the acceptance checklist below passes in your account. No AWS resources are created by local development or by CI validation.
 
 ## LLM-assisted setup

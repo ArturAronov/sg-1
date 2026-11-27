@@ -12,15 +12,15 @@ The examples use commercial partition `arn:aws`. Replace all placeholders privat
 
 | Symbol                | Meaning                                                          |
 | --------------------- | ---------------------------------------------------------------- |
-| `A`, `R`, `P`         | Account ID, region, deployment name (`sg1-prod` by default)      |
-| `B`                   | Application bucket `P-A-R`                                       |
+| `A`, `R`, `P`         | Account ID, region, deployment name (`prd-sg1` by default)      |
+| `B`                   | Application bucket `P-s3-A-R`                                       |
 | `PROJECT`             | Project UUID; not a user-supplied arbitrary role/repository name |
 | Platform repositories | `arn:aws:ecr:R:A:repository/P-api` and `.../P-web`               |
 | Project repositories  | `arn:aws:ecr:R:A:repository/P-project-*`                         |
 | Build roles           | `arn:aws:iam::A:role/P-build-*`                                  |
 | Build boundary        | `arn:aws:iam::A:policy/P-build-boundary`                         |
 | Workload secrets      | `arn:aws:secretsmanager:R:A:secret:P/workloads/*`                |
-| Application settings  | Exact ARN of `P/config/application`                              |
+| Application settings  | Exact ARN of `P-config`                              |
 
 An identity Allow is insufficient if an SCP, session policy, permissions boundary, resource policy, endpoint policy, KMS key policy, or explicit Deny blocks the request. Cross-account access needs both sides. Tags are ownership metadata, **not** a universal authorization boundary in the current implementation.
 

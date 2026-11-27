@@ -1,5 +1,7 @@
 # SG-1
 
+New to AWS? Follow the [AWS Console UI setup guide](AWS_SETUP.md) to deploy at `https://sg1.executivecentre.net` with `prd-sg1-xxx` resource names. It includes console-driven CodeBuild publishing and Systems Manager installation.
+
 An internal application builder for a real-estate company. Next.js 16 / TypeScript frontend, Go API and workers, PostgreSQL, Docker, and private S3-compatible file storage.
 
 **Status: tested local development pipeline; AWS deployment implementation added, but live AWS/OIDC acceptance and security sign-off are required before production.** See [infrastructure/aws/README.md](infrastructure/aws/README.md) for EC2, S3 uploads, RDS, ECR, CodeBuild/Fargate, and Entra ID/OneLogin deployment instructions. See [PLAN.md](PLAN.md) for remaining product requirements. The default branch is `master`.

@@ -33,6 +33,14 @@ jq -n --arg api "$api@$api_digest" --arg web "$web@$web_digest" --arg revision "
 tar -czf "$stage/release.tar.gz" -C "$stage" compose.aws.yaml configure.py boot.sh rds-ca.pem deployment.json release.json
 bucket=$(jq -r .SG1_S3_BUCKET "$config")
 aws s3 cp --region "$region" "$stage/release.tar.gz" "s3://$bucket/releases/$revision/release.tar.gz" --sse AES256
+# The console workflow uses AWS-RunRemoteScript to download a private S3 folder.
+# Keep the regular tarball path intact for existing operators.
+if [[ "${SG1_PUBLISH_CONSOLE_FILES:-0}" == 1 ]]; then
+  for file in compose.aws.yaml configure.py boot.sh rds-ca.pem deployment.json release.json; do
+    aws s3 cp --region "$region" "$stage/$file" "s3://$bucket/releases/$revision/$file" --sse AES256
+  done
+  printf '\nConsole source: {"path":"https://%s.s3.%s.amazonaws.com/releases/%s/"}\n' "$bucket" "$region" "$revision"
+fi
 printf '\nPublished revision %s. Deploy this release through SSM after the production checklist passes.\n' "$revision"
 printf 'Release: s3://%s/releases/%s/release.tar.gz\n' "$bucket" "$revision"
 python3 -c 'import hashlib,sys; print("Release SHA-256: " + hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$stage/release.tar.gz"

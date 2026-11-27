@@ -66,6 +66,7 @@ resource "aws_acm_certificate" "ingress" {
   domain_name               = var.domain
   subject_alternative_names = ["*.${var.apps_domain}"]
   validation_method         = "DNS"
+  tags                      = { Name = "${var.name}-acm" }
   lifecycle { create_before_destroy = true }
 }
 resource "aws_route53_record" "validation" {

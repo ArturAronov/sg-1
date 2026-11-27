@@ -125,12 +125,14 @@ resource "aws_vpc_endpoint" "interface" {
   subnet_ids          = local.mvp ? slice(var.private_subnet_ids, 0, 1) : var.private_subnet_ids
   security_group_ids  = [aws_security_group.endpoints.id]
   private_dns_enabled = true
+  tags                = { Name = "${var.name}-vpce-${replace(each.value, ".", "-")}" }
 }
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = var.vpc_id
   service_name      = "com.amazonaws.${var.region}.s3"
   vpc_endpoint_type = "Gateway"
   route_table_ids   = var.private_route_table_ids
+  tags              = { Name = "${var.name}-vpce-s3" }
   # Do not leave a public-S3 exfiltration route available to generated tasks.
   policy = jsonencode({ Version = "2012-10-17", Statement = [
     { Effect = "Allow", Principal = "*", Action = ["s3:GetObject"], Resource = ["arn:aws:s3:::prod-${var.region}-starport-layer-bucket/*", "arn:aws:s3:::al2023-repos-${var.region}-*/*", "arn:aws:s3:::amazon-ssm-${var.region}/*"] },

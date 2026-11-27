@@ -22,12 +22,12 @@ Resources:
       EnableDnsSupport: true
       EnableDnsHostnames: true
       Tags:
-        - {Key: Name, Value: sg1-prod}
+        - {Key: Name, Value: prd-sg1-vpc}
   InternetGateway:
     Type: AWS::EC2::InternetGateway
     Properties:
       Tags:
-        - {Key: Name, Value: sg1-prod}
+        - {Key: Name, Value: prd-sg1-igw}
   InternetGatewayAttachment:
     Type: AWS::EC2::VPCGatewayAttachment
     Properties:
@@ -40,7 +40,7 @@ Resources:
       AvailabilityZone: !Sub '${AWS::Region}a'
       CidrBlock: 10.84.0.0/24
       Tags:
-        - {Key: Name, Value: sg1-prod-public-a}
+        - {Key: Name, Value: prd-sg1-subnet-public-a}
   PublicB:
     Type: AWS::EC2::Subnet
     Properties:
@@ -48,7 +48,7 @@ Resources:
       AvailabilityZone: !Sub '${AWS::Region}b'
       CidrBlock: 10.84.1.0/24
       Tags:
-        - {Key: Name, Value: sg1-prod-public-b}
+        - {Key: Name, Value: prd-sg1-subnet-public-b}
   PrivateA:
     Type: AWS::EC2::Subnet
     Properties:
@@ -57,7 +57,7 @@ Resources:
       CidrBlock: 10.84.10.0/24
       MapPublicIpOnLaunch: false
       Tags:
-        - {Key: Name, Value: sg1-prod-private-a}
+        - {Key: Name, Value: prd-sg1-subnet-private-a}
   PrivateB:
     Type: AWS::EC2::Subnet
     Properties:
@@ -66,13 +66,13 @@ Resources:
       CidrBlock: 10.84.11.0/24
       MapPublicIpOnLaunch: false
       Tags:
-        - {Key: Name, Value: sg1-prod-private-b}
+        - {Key: Name, Value: prd-sg1-subnet-private-b}
   PublicRoutes:
     Type: AWS::EC2::RouteTable
     Properties:
       VpcId: !Ref Vpc
       Tags:
-        - {Key: Name, Value: sg1-prod-public}
+        - {Key: Name, Value: prd-sg1-rtb-public}
   PublicDefaultRoute:
     Type: AWS::EC2::Route
     DependsOn: InternetGatewayAttachment
@@ -91,13 +91,13 @@ Resources:
     Properties:
       VpcId: !Ref Vpc
       Tags:
-        - {Key: Name, Value: sg1-prod-private-a}
+        - {Key: Name, Value: prd-sg1-rtb-private-a}
   PrivateRoutesB:
     Type: AWS::EC2::RouteTable
     Properties:
       VpcId: !Ref Vpc
       Tags:
-        - {Key: Name, Value: sg1-prod-private-b}
+        - {Key: Name, Value: prd-sg1-rtb-private-b}
   PrivateAssociationA:
     Type: AWS::EC2::SubnetRouteTableAssociation
     Properties: {SubnetId: !Ref PrivateA, RouteTableId: !Ref PrivateRoutesA}
@@ -196,14 +196,14 @@ Resources:
       SourceDestCheck: false
       PropagateTagsToVolumeOnCreation: true
       Tags:
-        - {Key: Name, Value: sg1-prod-nat}
+        - {Key: Name, Value: prd-sg1-nat}
 
   StateBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      BucketName: !Sub 'sg1-prod-state-${AWS::AccountId}-${AWS::Region}'
+      BucketName: !Sub 'prd-sg1-s3-state-${AWS::AccountId}-${AWS::Region}'
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}

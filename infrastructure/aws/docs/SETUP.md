@@ -1,5 +1,7 @@
 # SG-1 AWS setup instructions for an LLM operator
 
+For the first-time human walkthrough and current `prd-sg1-xxx` naming, start with [AWS_SETUP.md](../../../AWS_SETUP.md). This reference describes the more detailed operator workflow.
+
 Use this document when an LLM is assisting a human with provisioning and deploying SG-1. **Reading this document does not authorize deployment.** Default to inspection and planning; obtain the approvals below before any cloud mutation.
 
 ## Read in this order
@@ -60,7 +62,7 @@ Ask the human for missing values. Secret **ARNs** may be supplied; secret **valu
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | AWS profile/role and expected 12-digit account ID                  | Deployment identity; not a Terraform variable                                                                            |
 | Region                                                             | `region`, default `ap-southeast-1` (Singapore); verify Cognito/ALB/GuardDuty/Fargate support                               |
-| Deployment name                                                    | `name`, default `sg1-prod`; 3–17 lowercase letters/digits/hyphens, starting with a letter                                |
+| Deployment name                                                    | `name`, default `prd-sg1`; 3–17 lowercase letters/digits/hyphens, starting with a letter                                |
 | Dedicated VPC ID/CIDR                                              | `vpc_id`; DNS support and DNS hostnames enabled; no shared workloads                                                     |
 | At least two public subnet IDs                                     | `public_subnet_ids`; distinct AZs, internet routing, ALB capacity                                                        |
 | At least two private subnet IDs                                    | `private_subnet_ids`; distinct AZs; no public-IP assignment                                                              |

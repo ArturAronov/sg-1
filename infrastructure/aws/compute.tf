@@ -1,5 +1,5 @@
 resource "aws_lb" "ingress" {
-  name                       = var.name
+  name                       = "${var.name}-alb"
   internal                   = false
   load_balancer_type         = "application"
   security_groups            = [aws_security_group.alb.id]
@@ -168,7 +168,7 @@ resource "aws_instance" "control" {
     delete_on_termination = false
   }
   user_data = file("${path.module}/user-data.sh")
-  tags      = { Name = "${var.name}-control" }
+  tags      = { Name = "${var.name}-ec2" }
   lifecycle {
     precondition {
       condition     = alltrue([for subnet in data.aws_subnet.private : subnet.vpc_id == var.vpc_id]) && length(toset([for subnet in data.aws_subnet.private : subnet.availability_zone])) >= 2 && data.aws_vpc.existing.enable_dns_support && data.aws_vpc.existing.enable_dns_hostnames

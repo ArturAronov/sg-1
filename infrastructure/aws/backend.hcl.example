@@ -1,5 +1,5 @@
 bucket = "YOUR-EXISTING-TERRAFORM-STATE-BUCKET"
-key = "sg1/production.tfstate"
+key = "prd-sg1/production.tfstate"
 # Use the actual state bucket region if it differs from the deployment region.
 region = "ap-southeast-1"
 encrypt = true

@@ -65,8 +65,19 @@ run "entra_only_shared_domain" {
     error_message = "Default deployment must not retrieve or configure OneLogin."
   }
   assert {
-    condition     = output.deployment.AWS_REGION == "ap-southeast-1" && output.deployment.SG1_APP_ORIGIN == "https://{slug}.apps.executivecentre.net" && output.deployment.SG1_IDENTITY_PROVIDERS == "Entra"
+    condition     = output.deployment.AWS_REGION == "ap-southeast-1" && output.deployment.SG1_PUBLIC_URL == "https://sg1.executivecentre.net" && output.deployment.SG1_APP_ORIGIN == "https://{slug}.apps.executivecentre.net" && output.deployment.SG1_IDENTITY_PROVIDERS == "Entra"
     error_message = "Default region, shared app origins, and Entra-only output must match runtime configuration."
+  }
+  assert {
+    condition = (
+      output.deployment.SG1_AWS_PREFIX == "prd-sg1" &&
+      aws_s3_bucket.files.bucket == "prd-sg1-s3-123456789012-ap-southeast-1" &&
+      output.deployment.SG1_CONTROL_RDS_IDENTIFIER == "prd-sg1-rds-control" &&
+      output.deployment.SG1_PROJECT_RDS_IDENTIFIER == "prd-sg1-rds-apps" &&
+      aws_cloudwatch_log_group.rds["control-postgresql"].name == "/aws/rds/instance/prd-sg1-rds-control/postgresql" &&
+      aws_cloudwatch_log_group.rds["apps-postgresql"].name == "/aws/rds/instance/prd-sg1-rds-apps/postgresql"
+    )
+    error_message = "The release manifest and RDS log destinations must match the prd-sg1 resource names."
   }
   assert {
     condition     = aws_route53_record.app["*.apps.executivecentre.net"].zone_id == "ZFIXTURE"
@@ -105,12 +116,12 @@ run "verify_rendered_iam_policies" {
   override_resource {
     target          = aws_s3_bucket.files
     override_during = plan
-    values          = { arn = "arn:aws:s3:::sg1-prod-123456789012-ap-southeast-1" }
+    values          = { arn = "arn:aws:s3:::prd-sg1-s3-123456789012-ap-southeast-1" }
   }
   override_resource {
     target          = aws_secretsmanager_secret.settings
     override_during = plan
-    values          = { arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sg1-prod/config/application-abcdef" }
+    values          = { arn = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:prd-sg1-config-abcdef" }
   }
   override_resource {
     target          = aws_db_instance.postgres["control"]
@@ -125,22 +136,22 @@ run "verify_rendered_iam_policies" {
   override_resource {
     target          = aws_ecr_repository.platform["api"]
     override_during = plan
-    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/sg1-prod-api" }
+    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/prd-sg1-api" }
   }
   override_resource {
     target          = aws_ecr_repository.platform["web"]
     override_during = plan
-    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/sg1-prod-web" }
+    values          = { arn = "arn:aws:ecr:ap-southeast-1:123456789012:repository/prd-sg1-web" }
   }
   override_resource {
     target          = aws_iam_policy.build_boundary
     override_during = plan
-    values          = { arn = "arn:aws:iam::123456789012:policy/sg1-prod-build-boundary" }
+    values          = { arn = "arn:aws:iam::123456789012:policy/prd-sg1-build-boundary" }
   }
   override_resource {
     target          = aws_iam_role.execution
     override_during = plan
-    values          = { arn = "arn:aws:iam::123456789012:role/sg1-prod-task-execution" }
+    values          = { arn = "arn:aws:iam::123456789012:role/prd-sg1-task-execution" }
   }
   override_resource {
     target          = aws_service_discovery_private_dns_namespace.apps
@@ -150,7 +161,7 @@ run "verify_rendered_iam_policies" {
   override_resource {
     target          = aws_cloudwatch_log_group.control
     override_during = plan
-    values          = { arn = "arn:aws:logs:ap-southeast-1:123456789012:log-group:/sg1/sg1-prod/control" }
+    values          = { arn = "arn:aws:logs:ap-southeast-1:123456789012:log-group:/sg1/prd-sg1/control" }
   }
   assert {
     condition = (

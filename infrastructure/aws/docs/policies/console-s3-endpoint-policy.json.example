@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::prod-ap-southeast-1-starport-layer-bucket/*",
+        "arn:aws:s3:::al2023-repos-ap-southeast-1-*/*",
+        "arn:aws:s3:::amazon-ssm-ap-southeast-1/*"
+      ],
+      "Principal": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectTagging",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": [
+        "arn:aws:s3:::REPLACE_BUCKET_NAME",
+        "arn:aws:s3:::REPLACE_BUCKET_NAME/*"
+      ],
+      "Principal": "*",
+      "Condition": {
+        "ArnEquals": {
+          "aws:PrincipalArn": "REPLACE_CONTROL_ROLE_ARN"
+        }
+      }
+    }
+  ]
+}

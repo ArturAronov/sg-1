@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "files" {
-  bucket        = "${var.name}-${local.account}-${var.region}"
+  bucket        = "${var.name}-s3-${local.account}-${var.region}"
   force_destroy = false
   lifecycle { prevent_destroy = true }
 }
@@ -35,11 +35,11 @@ resource "aws_s3_bucket_policy" "tls" {
   ] })
 }
 resource "aws_db_subnet_group" "private" {
-  name       = var.name
+  name       = "${var.name}-rds-subnets"
   subnet_ids = var.private_subnet_ids
 }
 resource "aws_db_parameter_group" "postgres" {
-  name_prefix = "${var.name}-"
+  name_prefix = "${var.name}-rds-"
   family      = "postgres17"
   parameter {
     name         = "rds.force_ssl"
@@ -50,7 +50,7 @@ resource "aws_db_parameter_group" "postgres" {
 }
 resource "aws_db_instance" "postgres" {
   for_each                        = { control = aws_security_group.control_db.id, apps = aws_security_group.apps_db.id }
-  identifier                      = "${var.name}-${each.key}"
+  identifier                      = "${var.name}-rds-${each.key}"
   engine                          = "postgres"
   engine_version                  = "17"
   instance_class                  = var.db_instance_class
@@ -70,7 +70,7 @@ resource "aws_db_instance" "postgres" {
   copy_tags_to_snapshot           = true
   deletion_protection             = true
   skip_final_snapshot             = false
-  final_snapshot_identifier       = "${var.name}-${each.key}-final"
+  final_snapshot_identifier       = "${var.name}-rds-${each.key}-final"
   auto_minor_version_upgrade      = true
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   depends_on                      = [aws_cloudwatch_log_group.rds]
@@ -78,7 +78,7 @@ resource "aws_db_instance" "postgres" {
 }
 resource "aws_cloudwatch_log_group" "rds" {
   for_each          = toset(["control-postgresql", "control-upgrade", "apps-postgresql", "apps-upgrade"])
-  name              = "/aws/rds/instance/${var.name}-${split("-", each.value)[0]}/${split("-", each.value)[1]}"
+  name              = "/aws/rds/instance/${var.name}-rds-${split("-", each.value)[0]}/${split("-", each.value)[1]}"
   retention_in_days = 30
 }
 resource "aws_ecr_repository" "platform" {
@@ -101,7 +101,7 @@ resource "aws_cloudwatch_log_group" "control" {
   retention_in_days = 30
 }
 resource "aws_secretsmanager_secret" "settings" {
-  name                    = "${var.name}/config/application"
+  name                    = "${var.name}-config"
   recovery_window_in_days = 30
   lifecycle { prevent_destroy = true }
 }

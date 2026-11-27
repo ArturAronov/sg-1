@@ -14,7 +14,13 @@ prefix=$(jq -r .SG1_AWS_PREFIX "$config")
 profile=$(jq -er 'if has("SG1_DEPLOYMENT_PROFILE") then .SG1_DEPLOYMENT_PROFILE else "production" end
   | select(. == "production" or . == "mvp")' "$config")
 for suffix in control apps; do
-  aws rds describe-db-instances --region "$region" --db-instance-identifier "$prefix-$suffix" | jq -e --arg profile "$profile" '
+  # Use exported identifiers; older manifests used <prefix>-control/apps.
+  if [[ "$suffix" == control ]]; then
+    identifier=$(jq -r --arg fallback "$prefix-$suffix" '.SG1_CONTROL_RDS_IDENTIFIER // $fallback' "$config")
+  else
+    identifier=$(jq -r --arg fallback "$prefix-$suffix" '.SG1_PROJECT_RDS_IDENTIFIER // $fallback' "$config")
+  fi
+  aws rds describe-db-instances --region "$region" --db-instance-identifier "$identifier" | jq -e --arg profile "$profile" '
     .DBInstances[0] |
     .DBInstanceStatus == "available" and .PubliclyAccessible == false and .StorageEncrypted and .DeletionProtection and
     (if $profile == "mvp" then .MultiAZ == false and .BackupRetentionPeriod >= 1

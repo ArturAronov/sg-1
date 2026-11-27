@@ -19,7 +19,7 @@ resource "aws_route53_resolver_firewall_rule_group" "egress" {
   name = "${var.name}-egress"
 }
 resource "aws_route53_resolver_firewall_rule" "allow" {
-  name                               = "approved-destinations"
+  name                               = "${var.name}-approved-destinations"
   action                             = "ALLOW"
   firewall_domain_list_id            = aws_route53_resolver_firewall_domain_list.allowed.id
   firewall_rule_group_id             = aws_route53_resolver_firewall_rule_group.egress.id
@@ -27,7 +27,7 @@ resource "aws_route53_resolver_firewall_rule" "allow" {
   priority                           = 100
 }
 resource "aws_route53_resolver_firewall_rule" "block" {
-  name                    = "default-deny"
+  name                    = "${var.name}-default-deny"
   action                  = "BLOCK"
   block_response          = "NODATA"
   firewall_domain_list_id = aws_route53_resolver_firewall_domain_list.blocked.id

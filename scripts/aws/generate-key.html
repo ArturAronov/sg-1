@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>SG-1 encryption key</title>
+    <style>
+      body {
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+        max-width: 680px;
+        margin: 64px auto;
+        padding: 0 24px;
+        color: #172033;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      input[type="password"],
+      input[type="text"] {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 20px 0 8px;
+        padding: 12px;
+        font-family: monospace;
+      }
+      #status {
+        min-height: 2em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Generate the SG-1 encryption key</h1>
+    <p>
+      This file works offline. It makes no network requests and does not save the key. Keep it open
+      until you have stored the key in your company vault.
+    </p>
+    <p>
+      Generate a key only for a new installation. An existing installation must keep its current
+      key.
+    </p>
+    <button id="generate" type="button">Generate a new key</button>
+    <input
+      id="key"
+      type="password"
+      readonly
+      aria-label="Generated encryption key"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <label><input id="show" type="checkbox" /> Show key</label>
+    <p id="status" role="status"></p>
+    <p>
+      To copy: select the key field, press Command+A and Command+C on Mac (Control+A and Control+C
+      on Windows). Paste it into your vault and the <code>SG1_CREDENTIALS_KEY</code> field in AWS
+      Secrets Manager.
+    </p>
+    <script>
+      const field = document.getElementById("key");
+      document.getElementById("generate").addEventListener("click", () => {
+        if (
+          field.value &&
+          !window.confirm(
+            "Generate a replacement? Keep using the original key if it has already been saved to SG-1.",
+          )
+        )
+          return;
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        field.value = btoa(String.fromCharCode(...bytes));
+        document.getElementById("status").textContent =
+          "Generated 32 random bytes, encoded as Base64. Save the key before closing this page.";
+      });
+      document.getElementById("show").addEventListener("change", (event) => {
+        field.type = event.target.checked ? "text" : "password";
+      });
+    </script>
+  </body>
+</html>

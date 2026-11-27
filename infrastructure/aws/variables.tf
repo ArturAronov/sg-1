@@ -13,7 +13,7 @@ variable "deployment_profile" {
 }
 variable "name" {
   type    = string
-  default = "sg1-prod"
+  default = "prd-sg1"
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]{2,16}$", var.name))
     error_message = "Name must be 3–17 lowercase letters, numbers, or hyphens."
